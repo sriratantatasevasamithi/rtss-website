@@ -8,65 +8,170 @@
   <meta property="og:title" content="Sri Ratan Tata Seva Samithi">
   <meta property="og:description" content="Community service in the spirit of Ratan Tata.">
   <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <header class="site-header">
-    <div class="logo">Sri Ratan Tata Seva Samithi</div>
-    <nav>
-      <a href="#home">Home</a>
+  <header class="site-header" id="top">
+    <a href="#top" class="logo">
+      <span class="logo-mark">RT</span>
+      <span class="logo-text">Sri Ratan Tata<br><small>Seva Samithi</small></span>
+    </a>
+    <nav class="main-nav">
       <a href="#about">About</a>
+      <a href="#samithi">Samithi</a>
       <a href="#activities">Activities</a>
       <a href="#membership">Membership</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
 
-  <section id="home" class="hero">
-    <div class="hero-content">
-      <p class="eyebrow">Celebrating a life of service</p>
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content reveal">
+      <p class="eyebrow">A life of service and integrity</p>
       <h1>Sri Ratan Tata Seva Samithi</h1>
-      <p class="lead">Honouring the legacy of Ratan Tata through community service.</p>
-      <a href="#about" class="btn">Learn More</a>
+      <p class="lead">Honouring the legacy of Ratan Tata through compassion, dignity and community service.</p>
+      <div class="hero-actions">
+        <a href="#about" class="btn btn-gold">Learn More</a>
+        <a href="#membership" class="btn btn-ghost">Membership</a>
+      </div>
     </div>
+    <div class="hero-scroll">Scroll</div>
   </section>
 
   <section id="about" class="section">
-    <h2>About Ratan Tata</h2>
-    <p>Placeholder: Short biography and tribute message will be added here.</p>
+    <div class="container two-col">
+      <div class="reveal">
+        <p class="eyebrow dark">About</p>
+        <h2>About Ratan Tata</h2>
+        <p>Placeholder: A short tribute to Ratan Tata's life, values and contribution to society will be added here once the content is received from the client.</p>
+      </div>
+      <div class="portrait-frame reveal">
+        <div class="portrait-placeholder">
+          <span>Photo</span>
+          <small>Portrait to be added</small>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="samithi" class="section alt">
-    <h2>About the Samithi</h2>
-    <p>Placeholder: Mission, vision and objectives of the Samithi will be added here.</p>
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow dark">Our Samithi</p>
+        <h2>Mission and Objectives</h2>
+      </div>
+      <div class="grid-3">
+        <div class="glass-card reveal"><h3>Mission</h3><p>Placeholder mission statement.</p></div>
+        <div class="glass-card reveal"><h3>Vision</h3><p>Placeholder vision statement.</p></div>
+        <div class="glass-card reveal"><h3>Values</h3><p>Placeholder values: integrity, compassion, service.</p></div>
+      </div>
+    </div>
   </section>
 
   <section id="activities" class="section">
-    <h2>Activities</h2>
-    <div class="cards">
-      <div class="card"><h3>Service Program 1</h3><p>Placeholder description.</p></div>
-      <div class="card"><h3>Service Program 2</h3><p>Placeholder description.</p></div>
-      <div class="card"><h3>Service Program 3</h3><p>Placeholder description.</p></div>
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow dark">What We Do</p>
+        <h2>Activities</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card reveal"><div class="card-icon">01</div><h3>Service Program 1</h3><p>Placeholder description of the program.</p></article>
+        <article class="card reveal"><div class="card-icon">02</div><h3>Service Program 2</h3><p>Placeholder description of the program.</p></article>
+        <article class="card reveal"><div class="card-icon">03</div><h3>Service Program 3</h3><p>Placeholder description of the program.</p></article>
+      </div>
     </div>
   </section>
 
   <section id="membership" class="section alt">
-    <h2>Membership</h2>
-    <p>Membership enrollment will open soon.</p>
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow dark">Join Us</p>
+        <h2>Membership</h2>
+      </div>
+
+      <div class="banner reveal">
+        <strong>Membership registration coming soon.</strong>
+        <span>The form below is a sample preview only. No details are saved or submitted.</span>
+      </div>
+
+      <div class="membership-grid">
+        <form id="sampleForm" class="form-card reveal" novalidate>
+          <h3>Sample Membership Form</h3>
+
+          <label>Full Name
+            <input type="text" id="name" placeholder="Enter full name" autocomplete="off">
+          </label>
+
+          <label>Date of Birth
+            <input type="date" id="dob">
+          </label>
+
+          <label>Mobile Number
+            <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
+          </label>
+
+          <div class="photo-box">
+            <span class="photo-label">Photo</span>
+            <div class="photo-actions">
+              <button type="button" class="btn btn-small" id="cameraBtn">Use Camera</button>
+              <label class="btn btn-small btn-outline">
+                Choose from Gallery
+                <input type="file" id="galleryInput" accept="image/*" hidden>
+              </label>
+            </div>
+            <div class="camera-wrap" id="cameraWrap" hidden>
+              <video id="video" autoplay playsinline muted></video>
+              <button type="button" class="btn btn-small" id="captureBtn">Capture Photo</button>
+            </div>
+            <canvas id="captureCanvas" hidden></canvas>
+            <img id="photoPreview" alt="Selected photo preview" hidden>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block">Generate Sample ID Card</button>
+          <p class="form-note" id="formMsg"></p>
+        </form>
+
+        <div class="card-preview reveal">
+          <h3>Sample ID Card</h3>
+          <canvas id="idCanvas" width="600" height="380"></canvas>
+          <div class="preview-actions">
+            <button type="button" class="btn btn-small btn-outline" id="downloadBtn" disabled>Download Sample Card</button>
+          </div>
+          <p class="form-note">Sample only. Actual membership IDs will be issued after registration and payment.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="contact" class="section">
-    <h2>Contact</h2>
-    <p>Email: <a href="mailto:info@example.org">info@example.org</a></p>
-    <p>Phone: +91 00000 00000</p>
-    <p>Address: Placeholder address</p>
+    <div class="container two-col">
+      <div class="reveal">
+        <p class="eyebrow dark">Get in Touch</p>
+        <h2>Contact</h2>
+        <p>Placeholder: contact details will be updated with the client's information.</p>
+      </div>
+      <div class="contact-list reveal">
+        <p><strong>Email</strong><br><a href="mailto:info@example.org">info@example.org</a></p>
+        <p><strong>Phone</strong><br>+91 00000 00000</p>
+        <p><strong>Address</strong><br>Placeholder address</p>
+      </div>
+    </div>
   </section>
 
   <footer class="site-footer">
-    <p>&copy; 2026 Sri Ratan Tata Seva Samithi. All rights reserved.</p>
-    <p class="disclaimer">The Samithi's registration is in progress. This website is not affiliated with the Tata Group or Tata Trusts.</p>
+    <div class="container">
+      <p class="footer-brand">Sri Ratan Tata Seva Samithi</p>
+      <p>&copy; 2026 Sri Ratan Tata Seva Samithi. All rights reserved.</p>
+      <p class="disclaimer">The Samithi's registration is in progress. This website is not affiliated with the Tata Group or Tata Trusts.</p>
+      <p class="credit">Designed by <strong>NTS Technologies, Tirupati</strong></p>
+    </div>
   </footer>
 
+  <script src="js/main.js"></script>
 </body>
 </html>
