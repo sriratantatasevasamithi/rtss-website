@@ -105,15 +105,15 @@ a { color: var(--blue-700); }
 
 .main-nav { display: flex; flex-wrap: wrap; gap: 22px; }
 .main-nav a {
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--gold);
   text-decoration: none;
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transition: color 0.2s ease;
 }
-.main-nav a:hover { color: var(--gold); }
+.main-nav a:hover { color: var(--gold-soft); }
 
 /* ---------- Hero ---------- */
 .hero {
