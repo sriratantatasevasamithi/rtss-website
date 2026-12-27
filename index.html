@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/membership.css">
 </head>
 <body>
 
@@ -231,60 +232,60 @@
     <div class="container">
       <div class="section-head reveal">
         <p class="eyebrow dark">Join Us</p>
-        <h2>Membership</h2>
+        <h2>Membership Registration</h2>
       </div>
 
       <div class="banner reveal">
-        <strong>Membership registration coming soon.</strong>
-        <span>The form below is a sample preview only. No details are saved or submitted.</span>
+        <strong>Membership registration is open.</strong>
+        <span>Your details are kept confidential and used only for Samithi membership.</span>
       </div>
 
-      <div class="membership-grid">
-        <form id="sampleForm" class="form-card reveal" novalidate>
-          <h3>Sample Membership Form</h3>
+      <form id="memberForm" class="form-card member-form reveal" novalidate>
+        <h3>Register as a Member</h3>
 
-          <label>Full Name
-            <input type="text" id="name" placeholder="Enter full name" autocomplete="off">
-          </label>
-
-          <label>Date of Birth
-            <input type="date" id="dob">
-          </label>
-
-          <label>Mobile Number
-            <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
-          </label>
-
-          <div class="photo-box">
-            <span class="photo-label">Photo</span>
-            <div class="photo-actions">
-              <button type="button" class="btn btn-small btn-navy" id="cameraBtn">Use Camera</button>
-              <label class="btn btn-small btn-outline">
-                Choose from Gallery
-                <input type="file" id="galleryInput" accept="image/*" hidden>
-              </label>
-            </div>
-            <div class="camera-wrap" id="cameraWrap" hidden>
-              <video id="video" autoplay playsinline muted></video>
-              <button type="button" class="btn btn-small btn-navy" id="captureBtn">Capture Photo</button>
-            </div>
-            <canvas id="captureCanvas" hidden></canvas>
-            <img id="photoPreview" alt="Selected photo preview" hidden>
-          </div>
-
-          <button type="submit" class="btn btn-gold btn-block">Generate Sample ID Card</button>
-          <p class="form-note" id="formMsg" aria-live="polite"></p>
-        </form>
-
-        <div class="card-preview reveal">
-          <h3>Sample ID Card</h3>
-          <canvas id="idCanvas" width="600" height="380"></canvas>
-          <div class="preview-actions">
-            <button type="button" class="btn btn-small btn-navy" id="downloadBtn" disabled>Download Sample Card</button>
-          </div>
-          <p class="form-note">Sample only. Actual membership IDs will be issued after registration and payment.</p>
+        <div class="field">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" autocomplete="name" maxlength="100">
         </div>
-      </div>
+
+        <div class="field">
+          <span class="field-label" id="dobLabel">Date of Birth</span>
+          <div class="dob-grid" role="group" aria-labelledby="dobLabel">
+            <select id="dobDay" aria-label="Day of birth"></select>
+            <select id="dobMonth" aria-label="Month of birth"></select>
+            <select id="dobYear" aria-label="Year of birth"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="mobile">Mobile Number</label>
+          <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" autocomplete="tel-national">
+        </div>
+
+        <div class="photo-box">
+          <span class="field-label">Photo</span>
+          <div class="photo-actions">
+            <button type="button" class="btn btn-small btn-navy" id="cameraBtn">Use Camera</button>
+            <label class="btn btn-small btn-outline" for="galleryInput">Choose Photo</label>
+            <input type="file" id="galleryInput" class="sr-only" accept="image/*">
+          </div>
+          <div class="camera-wrap" id="cameraWrap" hidden>
+            <video id="video" autoplay playsinline muted></video>
+            <button type="button" class="btn btn-small btn-navy" id="captureBtn">Capture Photo</button>
+          </div>
+          <img id="photoPreview" alt="Selected photo preview" hidden>
+          <button type="button" class="remove-photo" id="removePhotoBtn" hidden>Remove photo</button>
+          <canvas id="photoCanvas" hidden></canvas>
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          <span>I agree that Sri Ratan Tata Seva Samithi may store my name, date of birth, mobile number and photo for membership purposes only. I can ask for my details to be removed at sriratantatasevasamithi@gmail.com.</span>
+        </label>
+
+        <button type="submit" class="btn btn-gold btn-block" id="submitBtn">Submit Registration</button>
+        <p class="form-note" id="formMsg" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -312,6 +313,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
