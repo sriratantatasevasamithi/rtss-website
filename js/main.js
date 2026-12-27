@@ -347,9 +347,11 @@
   }
 
   async function drawMembershipCard(data) {
-    var SERIF = "'Playfair Display', Georgia, serif";
-    var SANS = "Montserrat, Inter, sans-serif";
-    var BODY = "Inter, sans-serif";
+    // One clean sans-serif family across the card (Arial Bold style)
+    var FONT = "Arial, Helvetica, sans-serif";
+    var SERIF = FONT;
+    var SANS = FONT;
+    var BODY = FONT;
     var GOLD = "#d4af37";
     var GOLD_BRIGHT = "#ffd76a";
     var NAVY = "#071a33";
@@ -358,10 +360,7 @@
 
     if (document.fonts && document.fonts.load) {
       try {
-        await document.fonts.load("700 40px 'Playfair Display'");
-        await document.fonts.load("800 40px Montserrat");
-        await document.fonts.load("700 40px Montserrat");
-        await document.fonts.load("600 16px Inter");
+        await document.fonts.load("700 40px Arial");
       } catch (e) { /* use fallback fonts */ }
     }
 
@@ -391,18 +390,14 @@
       ctx.stroke();
     }
 
-    // 3. Repeated organisation-name watermark, tilted
+    // 3. One large, tilted organisation-name watermark (clean, not cluttered)
     ctx.save();
     ctx.translate(W / 2, H / 2);
-    ctx.rotate(-Math.PI / 9);
-    ctx.font = "700 34px " + SERIF;
+    ctx.rotate(-Math.PI / 12);
+    ctx.font = "700 58px " + SERIF;
     ctx.fillStyle = "rgba(212,175,55,0.07)";
     ctx.textAlign = "center";
-    for (var row = -6; row <= 6; row++) {
-      for (var col = -2; col <= 2; col++) {
-        ctx.fillText("SRI RATAN TATA SEVA SAMITHI", col * 560, row * 100);
-      }
-    }
+    ctx.fillText("SRI RATAN TATA SEVA SAMITHI", 0, 0);
     ctx.restore();
 
     // 4. Soft light sheen across the card
@@ -453,7 +448,7 @@
     ctx.fillText("SRI RATAN TATA SEVA SAMITHI", 146, 66);
 
     ctx.fillStyle = "#0b2a52";
-    ctx.font = "700 13px " + BODY;
+    ctx.font = "700 14px " + BODY;
     spacedText(ctx, "MEMBERSHIP IDENTITY CARD", 146, 92, 3, "left");
 
     // 8. Left column: Ratan Tata portrait + member ID
@@ -496,7 +491,7 @@
     ctx.fillText(data.memberId, LCX, 500);
 
     ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.font = "600 12px " + BODY;
+    ctx.font = "700 14px " + BODY;
     ctx.fillText("Issued by Sri Ratan Tata Seva Samithi", LCX, 532);
 
     // 9. Right column: member photo (square, gold frame)
@@ -540,12 +535,12 @@
     goldRule(ctx, 50, RR, 556, 0.6);
     ctx.textAlign = "left";
     ctx.fillStyle = GOLD_BRIGHT;
-    ctx.font = "700 14px " + BODY;
-    ctx.fillText("sriratantatasevasamithi.org", 50, 592);
+    ctx.font = "700 18px " + BODY;
+    ctx.fillText("sriratantatasevasamithi.org", 50, 594);
 
-    ctx.font = "700 14px " + BODY;
+    ctx.font = "700 16px " + BODY;
     ctx.fillStyle = GOLD_BRIGHT;
-    spacedText(ctx, "Designed by NTS Technologies, Tirupati", RR, 592, 0.6, "right");
+    spacedText(ctx, "Designed by NTS Technologies, Tirupati", RR, 594, 0.4, "right");
   }
 
   async function showIdCard(data) {
