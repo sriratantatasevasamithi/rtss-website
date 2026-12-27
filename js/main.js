@@ -1,6 +1,26 @@
 (function () {
   "use strict";
 
+  // ---------- Birthday celebration: show only until 28 Dec 2026 (IST) ----------
+  (function hideCelebrationAfterEvent() {
+    var section = document.getElementById("celebration");
+    if (!section) return;
+    var todayIST;
+    try {
+      todayIST = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
+    } catch (err) {
+      return; // if date can't be determined, keep section visible
+    }
+    // Dates are YYYY-MM-DD strings, so string comparison works.
+    if (todayIST > "2026-12-28") {
+      section.parentNode.removeChild(section);
+      var heroLink = document.querySelector('.hero a[href="#celebration"]');
+      if (heroLink) heroLink.parentNode.removeChild(heroLink);
+    }
+  })();
+
   // ---------- Scroll reveal ----------
   var revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
