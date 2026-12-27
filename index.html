@@ -8,9 +8,10 @@
   <meta property="og:title" content="Sri Ratan Tata Seva Samithi">
   <meta property="og:description" content="Community service in the spirit of Ratan Tata.">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#071a33">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,9 +19,12 @@
   <header class="site-header" id="top">
     <a href="#top" class="logo">
       <span class="logo-mark">RT</span>
-      <span class="logo-text">Sri Ratan Tata<br><small>Seva Samithi</small></span>
+      <span class="logo-text">
+        <strong>Sri Ratan Tata</strong>
+        <small>Seva Samithi</small>
+      </span>
     </a>
-    <nav class="main-nav">
+    <nav class="main-nav" aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#samithi">Samithi</a>
       <a href="#activities">Activities</a>
@@ -30,39 +34,43 @@
   </header>
 
   <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-content reveal">
-      <p class="eyebrow">A life of service and integrity</p>
-      <h1>Sri Ratan Tata Seva Samithi</h1>
-      <p class="lead">Honouring the legacy of Ratan Tata through compassion, dignity and community service.</p>
-      <div class="hero-actions">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-portrait reveal">
+        <img src="images/d07ffa98-9973-496e-ab8e-438bff4157fc.png" alt="Ratan Tata">
+      </div>
+      <p class="eyebrow reveal">A life of service and integrity</p>
+      <h1 class="reveal">Sri Ratan Tata Seva Samithi</h1>
+      <p class="lead reveal">Honouring the legacy of Ratan Tata through compassion, dignity and community service.</p>
+      <div class="hero-actions reveal">
         <a href="#about" class="btn btn-gold">Learn More</a>
         <a href="#membership" class="btn btn-ghost">Membership</a>
       </div>
     </div>
-    <div class="hero-scroll">Scroll</div>
   </section>
 
   <section id="about" class="section">
     <div class="container two-col">
       <div class="reveal">
-        <p class="eyebrow dark">About</p>
+        <p class="eyebrow">About</p>
         <h2>About Ratan Tata</h2>
-        <p>Placeholder: A short tribute to Ratan Tata's life, values and contribution to society will be added here once the content is received from the client.</p>
+        <p class="body-text">Placeholder: A short tribute to Ratan Tata's life, values and contribution to society will be added here once the content is received from the client.</p>
       </div>
-      <div class="portrait-frame reveal">
-        <div class="portrait-placeholder">
-          <span>Photo</span>
-          <small>Portrait to be added</small>
+      <div class="chairman-card reveal">
+        <div class="chairman-photo">
+          <span>Chairman photo</span>
         </div>
+        <h3>Chairman Name</h3>
+        <p class="chairman-title">Designation, Sri Ratan Tata Seva Samithi</p>
+        <p class="body-text small">Placeholder: A short message from the chairman will be added here.</p>
       </div>
     </div>
   </section>
 
-  <section id="samithi" class="section alt">
+  <section id="samithi" class="section section-soft">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow dark">Our Samithi</p>
+        <p class="eyebrow">Our Samithi</p>
         <h2>Mission and Objectives</h2>
       </div>
       <div class="grid-3">
@@ -76,7 +84,7 @@
   <section id="activities" class="section">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow dark">What We Do</p>
+        <p class="eyebrow">What We Do</p>
         <h2>Activities</h2>
       </div>
       <div class="grid-3">
@@ -87,10 +95,10 @@
     </div>
   </section>
 
-  <section id="membership" class="section alt">
+  <section id="membership" class="section section-soft">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow dark">Join Us</p>
+        <p class="eyebrow">Join Us</p>
         <h2>Membership</h2>
       </div>
 
@@ -118,7 +126,7 @@
           <div class="photo-box">
             <span class="photo-label">Photo</span>
             <div class="photo-actions">
-              <button type="button" class="btn btn-small" id="cameraBtn">Use Camera</button>
+              <button type="button" class="btn btn-small btn-navy" id="cameraBtn">Use Camera</button>
               <label class="btn btn-small btn-outline">
                 Choose from Gallery
                 <input type="file" id="galleryInput" accept="image/*" hidden>
@@ -126,21 +134,21 @@
             </div>
             <div class="camera-wrap" id="cameraWrap" hidden>
               <video id="video" autoplay playsinline muted></video>
-              <button type="button" class="btn btn-small" id="captureBtn">Capture Photo</button>
+              <button type="button" class="btn btn-small btn-navy" id="captureBtn">Capture Photo</button>
             </div>
             <canvas id="captureCanvas" hidden></canvas>
             <img id="photoPreview" alt="Selected photo preview" hidden>
           </div>
 
           <button type="submit" class="btn btn-gold btn-block">Generate Sample ID Card</button>
-          <p class="form-note" id="formMsg"></p>
+          <p class="form-note" id="formMsg" aria-live="polite"></p>
         </form>
 
         <div class="card-preview reveal">
           <h3>Sample ID Card</h3>
           <canvas id="idCanvas" width="600" height="380"></canvas>
           <div class="preview-actions">
-            <button type="button" class="btn btn-small btn-outline" id="downloadBtn" disabled>Download Sample Card</button>
+            <button type="button" class="btn btn-small btn-navy" id="downloadBtn" disabled>Download Sample Card</button>
           </div>
           <p class="form-note">Sample only. Actual membership IDs will be issued after registration and payment.</p>
         </div>
@@ -151,9 +159,9 @@
   <section id="contact" class="section">
     <div class="container two-col">
       <div class="reveal">
-        <p class="eyebrow dark">Get in Touch</p>
+        <p class="eyebrow">Get in Touch</p>
         <h2>Contact</h2>
-        <p>Placeholder: contact details will be updated with the client's information.</p>
+        <p class="body-text">Placeholder: contact details will be updated with the client's information.</p>
       </div>
       <div class="contact-list reveal">
         <p><strong>Email</strong><br><a href="mailto:info@example.org">info@example.org</a></p>
