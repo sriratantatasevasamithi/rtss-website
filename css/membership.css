@@ -183,6 +183,33 @@
   margin-top: 6px;
 }
 
+/* Membership ID card preview and download */
+.id-result {
+  max-width: 680px;
+  margin: 36px auto 0;
+  text-align: center;
+}
+.id-result h3 {
+  color: var(--navy-900);
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+}
+#idCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.id-actions {
+  margin-top: 20px;
+}
+.id-result .form-note {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
 @media (max-width: 600px) {
   .member-form {
     padding: 22px 18px;
