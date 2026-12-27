@@ -330,24 +330,6 @@
     ctx.stroke();
   }
 
-  // Small gold L-shaped corner marks around a box
-  function cornerMarks(ctx, x, y, w, h, len, offset) {
-    var o = offset || 8;
-    ctx.strokeStyle = "#d4af37";
-    ctx.lineWidth = 2;
-    var corners = [
-      [x - o, y - o, 1, 1], [x + w + o, y - o, -1, 1],
-      [x - o, y + h + o, 1, -1], [x + w + o, y + h + o, -1, -1]
-    ];
-    corners.forEach(function (c) {
-      ctx.beginPath();
-      ctx.moveTo(c[0], c[1] + c[3] * len);
-      ctx.lineTo(c[0], c[1]);
-      ctx.lineTo(c[0] + c[2] * len, c[1]);
-      ctx.stroke();
-    });
-  }
-
   // Label (gold, spaced caps) with a bold white value under it
   function drawField(ctx, label, value, x, y, valueFont) {
     ctx.font = "700 12px Inter, sans-serif";
@@ -365,17 +347,20 @@
   }
 
   async function drawMembershipCard(data) {
-    var HEAD = "Montserrat, Inter, sans-serif";
+    var SERIF = "'Playfair Display', Georgia, serif";
+    var SANS = "Montserrat, Inter, sans-serif";
     var BODY = "Inter, sans-serif";
     var GOLD = "#d4af37";
     var GOLD_BRIGHT = "#ffd76a";
+    var NAVY = "#071a33";
     var W = 1012, H = 638; // card layout units (exported at 2x)
     var ctx = idCanvas.getContext("2d");
 
     if (document.fonts && document.fonts.load) {
       try {
-        await document.fonts.load("700 40px Montserrat");
+        await document.fonts.load("700 40px 'Playfair Display'");
         await document.fonts.load("800 40px Montserrat");
+        await document.fonts.load("700 40px Montserrat");
         await document.fonts.load("600 16px Inter");
       } catch (e) { /* use fallback fonts */ }
     }
@@ -406,11 +391,19 @@
       ctx.stroke();
     }
 
-    // 3. Large faint monogram watermark
-    ctx.textAlign = "right";
-    ctx.font = "800 340px " + HEAD;
-    ctx.fillStyle = "rgba(212,175,55,0.06)";
-    ctx.fillText("RT", W - 24, H - 30);
+    // 3. Repeated organisation-name watermark, tilted
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-Math.PI / 9);
+    ctx.font = "700 34px " + SERIF;
+    ctx.fillStyle = "rgba(212,175,55,0.07)";
+    ctx.textAlign = "center";
+    for (var row = -6; row <= 6; row++) {
+      for (var col = -2; col <= 2; col++) {
+        ctx.fillText("SRI RATAN TATA SEVA SAMITHI", col * 560, row * 100);
+      }
+    }
+    ctx.restore();
 
     // 4. Soft light sheen across the card
     var sheen = ctx.createLinearGradient(0, 0, W, H);
@@ -420,8 +413,12 @@
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, W, H);
 
-    // 5. Header band
-    ctx.fillStyle = "rgba(3,12,26,0.65)";
+    // 5. Header bar in gold gradient
+    var hb = ctx.createLinearGradient(22, 22, W - 22, 114);
+    hb.addColorStop(0, "#b8912a");
+    hb.addColorStop(0.5, "#ffd76a");
+    hb.addColorStop(1, "#c9a227");
+    ctx.fillStyle = hb;
     ctx.fillRect(22, 22, W - 44, 92);
     ctx.restore();
 
@@ -437,30 +434,25 @@
 
     goldRule(ctx, 22, W - 22, 114, 0.9);
 
-    // 7. Header: monogram seal + organisation name
+    // 7. Header: monogram seal + organisation name (navy on gold)
     ctx.beginPath();
     ctx.arc(94, 68, 32, 0, Math.PI * 2);
-    ctx.fillStyle = "#071a33";
+    ctx.fillStyle = NAVY;
     ctx.fill();
-    ctx.strokeStyle = GOLD;
+    ctx.strokeStyle = GOLD_BRIGHT;
     ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(94, 68, 26, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(212,175,55,0.45)";
-    ctx.lineWidth = 1;
     ctx.stroke();
     ctx.textAlign = "center";
     ctx.fillStyle = GOLD_BRIGHT;
-    ctx.font = "800 22px " + HEAD;
-    ctx.fillText("RT", 94, 75);
+    ctx.font = "700 24px " + SERIF;
+    ctx.fillText("RT", 94, 77);
 
     ctx.textAlign = "left";
-    ctx.fillStyle = GOLD_BRIGHT;
-    fitText(ctx, "SRI RATAN TATA SEVA SAMITHI", 640, "700", 28, HEAD);
+    ctx.fillStyle = NAVY;
+    fitText(ctx, "SRI RATAN TATA SEVA SAMITHI", 640, "700", 30, SERIF);
     ctx.fillText("SRI RATAN TATA SEVA SAMITHI", 146, 66);
 
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillStyle = "#0b2a52";
     ctx.font = "700 13px " + BODY;
     spacedText(ctx, "MEMBERSHIP IDENTITY CARD", 146, 92, 3, "left");
 
@@ -487,7 +479,6 @@
     ctx.strokeStyle = GOLD;
     ctx.lineWidth = 2;
     ctx.stroke();
-    cornerMarks(ctx, LX, LY, LW, LH, 22, 8);
 
     // Member ID box
     roundRect(ctx, LX, 452, LW, 58, 12);
@@ -496,13 +487,12 @@
     ctx.strokeStyle = GOLD;
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.textAlign = "center";
     ctx.font = "700 11px " + BODY;
     ctx.fillStyle = GOLD_BRIGHT;
     spacedText(ctx, "MEMBER ID", LCX, 472, 2.5, "center");
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 22px " + HEAD;
+    ctx.font = "700 22px " + SANS;
     ctx.fillText(data.memberId, LCX, 500);
 
     ctx.fillStyle = "rgba(255,255,255,0.85)";
@@ -527,26 +517,24 @@
       URL.revokeObjectURL(photoUrl);
     }
     ctx.restore();
-    cornerMarks(ctx, PX - 6, PY - 6, PS + 12, PS + 12, 18, 8);
 
-    // Name
+    // Name (serif, white)
     ctx.font = "700 12px " + BODY;
     ctx.fillStyle = GOLD_BRIGHT;
     spacedText(ctx, "MEMBER NAME", RX, 172, 2.5, "left");
     ctx.textAlign = "left";
     ctx.fillStyle = "#ffffff";
-    fitText(ctx, data.name, PX - RX - 30, "700", 40, HEAD);
-    ctx.fillText(data.name, RX, 214);
-    goldRule(ctx, RX, PX - 30, 236, 0.5);
+    fitText(ctx, data.name, PX - RX - 30, "700", 42, SERIF);
+    ctx.fillText(data.name, RX, 216);
+    goldRule(ctx, RX, PX - 30, 238, 0.5);
 
-    // Details
-    var maskedMobile = "+91 XXXXXX" + data.mobile.slice(-4);
-    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 276, "700 26px " + HEAD);
+    // Details: date of birth, full mobile number, membership
+    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 276, "700 26px " + SANS);
     goldRule(ctx, RX, PX - 30, 330, 0.3);
-    drawField(ctx, "MOBILE", maskedMobile, RX, 340, "700 26px " + HEAD);
+    drawField(ctx, "MOBILE", "+91 " + data.mobile, RX, 340, "700 26px " + SANS);
     goldRule(ctx, RX, RR, 400, 0.4);
-    drawField(ctx, "MEMBER SINCE", todayDisplay(), RX, 428, "700 26px " + HEAD);
-    drawField(ctx, "MEMBERSHIP", "Active", RX + 268, 428, "700 26px " + HEAD);
+    drawField(ctx, "MEMBERSHIP", "Active", RX, 428, "700 26px " + SANS);
+    drawField(ctx, "ISSUED ON", todayDisplay(), RX + 268, 428, "700 26px " + SANS);
 
     // 10. Footer: website + credit (highlighted text, no background)
     goldRule(ctx, 50, RR, 556, 0.6);
