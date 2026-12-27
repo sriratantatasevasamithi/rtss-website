@@ -558,8 +558,9 @@ input:focus {
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--white);
-  border: 1px solid var(--border);
-  box-shadow: 0 6px 18px rgba(7, 26, 51, 0.06);
+  border: 2px solid var(--blue-400);
+  border-top: 4px solid var(--gold);
+  box-shadow: 0 10px 26px rgba(7, 26, 51, 0.14);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 .gallery-item:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
