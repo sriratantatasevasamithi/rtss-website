@@ -249,6 +249,13 @@ a { color: var(--blue-700); }
   color: var(--blue-700);
   font-size: 0.9rem;
 }
+.chairman-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+}
 .chairman-card h3 { color: var(--navy-900); font-size: 1.6rem; }
 .chairman-title { color: var(--blue-600); font-weight: 500; margin-top: 4px; font-size: 0.95rem; }
 
