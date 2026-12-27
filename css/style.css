@@ -73,11 +73,13 @@ a { color: var(--blue-700); }
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  border: 1.5px solid var(--gold);
-  color: var(--gold);
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 1.05rem;
+  border: 3px solid var(--gold);
+  box-shadow: inset 0 0 0 3px var(--navy-900), inset 0 0 0 4px var(--gold);
+  background: var(--navy-900);
+  color: var(--gold-soft);
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
   letter-spacing: 0.04em;
 }
 
@@ -139,6 +141,7 @@ a { color: var(--blue-700); }
 }
 
 .hero-portrait {
+  position: relative;
   width: min(300px, 70vw);
   aspect-ratio: 1 / 1;
   margin: 0 auto 28px;
@@ -166,9 +169,13 @@ a { color: var(--blue-700); }
 }
 
 .hero h1 {
-  font-size: clamp(2.1rem, 5.5vw, 3.8rem);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(1.7rem, 3.4vw, 2.8rem);
   font-weight: 700;
   margin-bottom: 18px;
+}
+@media (min-width: 601px) {
+  .hero h1 { white-space: nowrap; }
 }
 
 .lead {
@@ -179,6 +186,42 @@ a { color: var(--blue-700); }
 }
 
 .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Hero decoration (fills the side spaces) ---------- */
+.hero-portrait::before,
+.hero-portrait::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-portrait::before {
+  inset: -26px;
+  border: 1.5px solid rgba(212, 175, 55, 0.45);
+}
+.hero-portrait::after {
+  inset: -54px;
+  border: 1px dashed rgba(212, 175, 55, 0.25);
+}
+.hero-bg::before,
+.hero-bg::after {
+  content: "RT";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  font-size: clamp(180px, 26vw, 380px);
+  line-height: 1;
+  color: rgba(212, 175, 55, 0.07);
+  pointer-events: none;
+}
+.hero-bg::before { left: -2%; }
+.hero-bg::after { right: -2%; }
+@media (max-width: 600px) {
+  .hero-bg::before,
+  .hero-bg::after { display: none; }
+}
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -470,6 +513,18 @@ input:focus {
 }
 .celebration-head { text-align: center; margin-bottom: 36px; padding: 0 20px; }
 .celebration-head h2 { color: var(--navy-900); font-size: clamp(2rem, 4vw, 2.8rem); }
+.celebration .eyebrow.dark {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 9px 24px;
+  border-radius: 999px;
+  background: var(--navy-900);
+  color: var(--gold-soft);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  box-shadow: 0 6px 18px rgba(7, 26, 51, 0.2);
+}
 .date-badge {
   display: inline-block;
   margin-top: 14px;
