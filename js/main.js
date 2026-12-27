@@ -2,9 +2,8 @@
   "use strict";
 
   /* =========================================================
-     SETTINGS: paste your Supabase values here (only these 2 lines)
-     - Project URL and anon/publishable key from Supabase
-       (Project Settings -> API). NEVER paste the service_role key.
+     SETTINGS: Supabase project (publishable key is safe for the browser).
+     NEVER put the service_role / secret key in this file.
      ========================================================= */
   var SUPABASE_URL = "https://zscrlwmaztxqyztxagmy.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_2VM_eIyZtljmv0X5zEb5Yg_7XSXleMJ";
@@ -76,9 +75,8 @@
   var stream = null;
   var client = null;
 
-  // ----- Supabase client (only when configured) -----
-  var configured = SUPABASE_URL.indexOf("PASTE_") !== 0 && SUPABASE_ANON_KEY.indexOf("PASTE_") !== 0;
-  if (configured && window.supabase) {
+  // ----- Supabase client -----
+  if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   } else {
     submitBtn.disabled = true;
@@ -300,14 +298,15 @@
     }
   }
 
+  // Label (small, muted) with value (large, white) underneath
   function drawField(ctx, label, value, x, y, valueFont) {
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillStyle = "rgba(241,220,154,0.9)";
+    ctx.font = "600 15px Inter, sans-serif";
     ctx.fillText(label, x, y);
     ctx.fillStyle = "#ffffff";
     ctx.font = valueFont;
-    ctx.fillText(value, x, y + 34);
+    ctx.fillText(value, x, y + 38);
   }
 
   function todayDisplay() {
@@ -315,16 +314,27 @@
     return pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear();
   }
 
+  function goldRule(ctx, x1, x2, y, alpha) {
+    ctx.strokeStyle = "rgba(212,175,55," + (alpha || 0.55) + ")";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+  }
+
   async function drawMembershipCard(data) {
     var HEAD = "Montserrat, Inter, sans-serif";
     var BODY = "Inter, sans-serif";
+    var GOLD = "#d4af37";
+    var GOLD_SOFT = "#f1dc9a";
     var W = 1012, H = 638; // card layout units (exported at 2x)
     var ctx = idCanvas.getContext("2d");
 
     if (document.fonts && document.fonts.load) {
       try {
         await document.fonts.load("700 40px Montserrat");
-        await document.fonts.load("500 16px Inter");
+        await document.fonts.load("600 16px Inter");
       } catch (e) { /* use fallback fonts */ }
     }
 
@@ -333,131 +343,120 @@
 
     // Background
     var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#071a33");
+    bg.addColorStop(0, "#061629");
     bg.addColorStop(0.55, "#0b2a52");
-    bg.addColorStop(1, "#0f3d7a");
-    roundRect(ctx, 0, 0, W, H, 28);
+    bg.addColorStop(1, "#103f7d");
+    roundRect(ctx, 0, 0, W, H, 26);
     ctx.fillStyle = bg;
     ctx.fill();
 
-    var glow = ctx.createRadialGradient(W, H, 0, W, H, 520);
-    glow.addColorStop(0, "rgba(212,175,55,0.18)");
+    var glow = ctx.createRadialGradient(W, 0, 0, W, 0, 480);
+    glow.addColorStop(0, "rgba(212,175,55,0.16)");
     glow.addColorStop(1, "rgba(212,175,55,0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Gold frame
-    roundRect(ctx, 16, 16, W - 32, H - 32, 20);
-    ctx.strokeStyle = "#d4af37";
-    ctx.lineWidth = 2.5;
+    // Official double frame
+    roundRect(ctx, 14, 14, W - 28, H - 28, 22);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    roundRect(ctx, 24, 24, W - 48, H - 48, 16);
+    ctx.strokeStyle = "rgba(212,175,55,0.45)";
+    ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Left panel: Ratan Tata portrait
-    var LX = 40, LY = 40, LW = 330, LH = 400;
+    // Left: Ratan Tata portrait (smaller)
+    var LX = 44, LY = 44, LW = 290, LH = 340;
     var ratan = await loadImage(RATAN_IMAGE);
     ctx.save();
-    roundRect(ctx, LX, LY, LW, LH, 18);
+    roundRect(ctx, LX, LY, LW, LH, 16);
     ctx.clip();
     if (ratan) {
-      drawCover(ctx, ratan, LX, LY, LW, LH, 0.12);
+      drawCover(ctx, ratan, LX, LY, LW, LH, 0.1);
     } else {
       ctx.fillStyle = "#13305a";
       ctx.fillRect(LX, LY, LW, LH);
     }
-    var shade = ctx.createLinearGradient(0, LY + LH * 0.5, 0, LY + LH);
-    shade.addColorStop(0, "rgba(7,26,51,0)");
-    shade.addColorStop(1, "rgba(7,26,51,0.9)");
+    var shade = ctx.createLinearGradient(0, LY + LH * 0.6, 0, LY + LH);
+    shade.addColorStop(0, "rgba(6,22,41,0)");
+    shade.addColorStop(1, "rgba(6,22,41,0.85)");
     ctx.fillStyle = shade;
     ctx.fillRect(LX, LY, LW, LH);
     ctx.restore();
-    roundRect(ctx, LX, LY, LW, LH, 18);
-    ctx.strokeStyle = "#d4af37";
-    ctx.lineWidth = 2;
+    roundRect(ctx, LX, LY, LW, LH, 16);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Member photo, overlapping the bottom of the portrait
-    var cx = LX + LW / 2, cy = LY + LH + 6, r = 66;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
-    ctx.fillStyle = "#d4af37";
+    // Left: member ID block under the portrait
+    var LCX = LX + LW / 2;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "600 14px " + BODY;
+    ctx.fillText("MEMBER ID", LCX, 418);
+    ctx.fillStyle = GOLD_SOFT;
+    ctx.font = "700 27px " + HEAD;
+    ctx.fillText(data.memberId, LCX, 455);
+    goldRule(ctx, LX + 30, LX + LW - 30, 476, 0.5);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "500 13px " + BODY;
+    ctx.fillText("Issued by Sri Ratan Tata Seva Samithi", LCX, 502);
+
+    // Right: member photo, square with gold frame
+    var PX = 740, PY = 178, PS = 218;
+    roundRect(ctx, PX - 7, PY - 7, PS + 14, PS + 14, 24);
+    ctx.fillStyle = GOLD;
     ctx.fill();
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    roundRect(ctx, PX, PY, PS, PS, 18);
     ctx.clip();
     ctx.fillStyle = "#13305a";
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillRect(PX, PY, PS, PS);
     if (data.photoBlob) {
       var photoUrl = URL.createObjectURL(data.photoBlob);
       var pimg = await loadImage(photoUrl);
-      if (pimg) drawCover(ctx, pimg, cx - r, cy - r, r * 2, r * 2, 0.5);
+      if (pimg) drawCover(ctx, pimg, PX, PY, PS, PS, 0.35);
       URL.revokeObjectURL(photoUrl);
     }
     ctx.restore();
 
-    // Member ID under the photo
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.font = "600 12px " + BODY;
-    ctx.fillText("MEMBER ID", cx, 556);
-    ctx.fillStyle = "#f1dc9a";
-    ctx.font = "700 20px " + HEAD;
-    ctx.fillText(data.memberId, cx, 584);
-
-    // Right panel: header
-    var RX = 410, RW = 556;
+    // Right: header
+    var RX = 370, RR = 962;
     ctx.textAlign = "left";
-    ctx.fillStyle = "#f1dc9a";
-    ctx.font = "700 24px " + HEAD;
-    ctx.fillText("SRI RATAN TATA SEVA SAMITHI", RX, 96);
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "600 14px " + BODY;
-    ctx.fillText("MEMBERSHIP IDENTITY CARD", RX, 122);
+    ctx.fillStyle = GOLD_SOFT;
+    fitText(ctx, "SRI RATAN TATA SEVA SAMITHI", RR - RX, "700", 30, HEAD);
+    ctx.fillText("SRI RATAN TATA SEVA SAMITHI", RX, 92);
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.font = "600 16px " + BODY;
+    ctx.fillText("MEMBERSHIP IDENTITY CARD", RX, 124);
+    goldRule(ctx, RX, RR, 146);
 
-    ctx.strokeStyle = "rgba(212,175,55,0.55)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(RX, 142);
-    ctx.lineTo(RX + RW, 142);
-    ctx.stroke();
-
-    // Name
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.font = "600 13px " + BODY;
-    ctx.textAlign = "left";
-    ctx.fillText("MEMBER NAME", RX, 186);
+    // Right: name (fits the space left of the photo)
+    ctx.fillStyle = GOLD_SOFT;
+    ctx.font = "600 15px " + BODY;
+    ctx.fillText("MEMBER NAME", RX, 196);
     ctx.fillStyle = "#ffffff";
-    fitText(ctx, data.name, RW, "700", 40, HEAD);
-    ctx.fillText(data.name, RX, 228);
+    fitText(ctx, data.name, PX - RX - 24, "700", 40, HEAD);
+    ctx.fillText(data.name, RX, 240);
 
-    // Details
+    // Right: details
     var maskedMobile = "+91 XXXXXX" + data.mobile.slice(-4);
-    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 290, "600 24px " + HEAD);
-    drawField(ctx, "MOBILE", maskedMobile, RX + 270, 290, "600 24px " + HEAD);
-    drawField(ctx, "MEMBER SINCE", todayDisplay(), RX, 378, "600 24px " + HEAD);
-    drawField(ctx, "MEMBERSHIP", "Active", RX + 270, 378, "600 24px " + HEAD);
+    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 296, "600 26px " + HEAD);
+    drawField(ctx, "MOBILE", maskedMobile, RX, 388, "600 26px " + HEAD);
+    drawField(ctx, "MEMBER SINCE", todayDisplay(), RX, 480, "600 26px " + HEAD);
+    drawField(ctx, "MEMBERSHIP", "Active", RX + 270, 480, "600 26px " + HEAD);
 
     // Footer
-    ctx.strokeStyle = "rgba(212,175,55,0.55)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(RX, 470);
-    ctx.lineTo(RX + RW, 470);
-    ctx.stroke();
-
+    goldRule(ctx, RX, RR, 560);
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
-    ctx.font = "500 14px " + BODY;
-    ctx.fillText("Membership of Sri Ratan Tata Seva Samithi", RX, 500);
-
-    ctx.fillStyle = "#f1dc9a";
-    ctx.font = "600 13px " + BODY;
-    ctx.fillText("sriratantatasevasamithi.org", RX, 548);
-
+    ctx.fillStyle = GOLD_SOFT;
+    ctx.font = "600 15px " + BODY;
+    ctx.fillText("sriratantatasevasamithi.org", RX, 598);
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "500 12px " + BODY;
-    ctx.fillText("Designed by NTS Technologies, Tirupati", RX + RW, 548);
+    ctx.font = "500 13px " + BODY;
+    ctx.fillText("Designed by NTS Technologies, Tirupati", RR, 598);
   }
 
   async function showIdCard(data) {
