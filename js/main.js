@@ -243,6 +243,249 @@
     return "Could not save your registration right now. Please try again, or contact us by email.";
   }
 
+  // ----- Membership ID card -----
+  var RATAN_IMAGE = "images/d07ffa98-9973-496e-ab8e-438bff4157fc.png";
+  var idResult = $("idResult");
+  var idCanvas = $("idCanvas");
+  var downloadIdBtn = $("downloadIdBtn");
+  var memberIdText = $("memberIdText");
+  var cardFileName = "RTSS-ID";
+
+  // Membership ID like RTSS-26-7K3M9Q (no 0/O/1/I to avoid confusion)
+  function makeMemberId() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var bytes = new Uint32Array(6);
+    window.crypto.getRandomValues(bytes);
+    var code = "";
+    for (var i = 0; i < 6; i++) code += chars.charAt(bytes[i] % chars.length);
+    return "RTSS-" + String(new Date().getFullYear()).slice(2) + "-" + code;
+  }
+
+  function loadImage(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Crop an image to fill a box (like CSS object-fit: cover)
+  function drawCover(ctx, img, x, y, w, h, focusY) {
+    var scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    var sw = w / scale;
+    var sh = h / scale;
+    var sx = (img.naturalWidth - sw) / 2;
+    var sy = (img.naturalHeight - sh) * (focusY || 0.5);
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+
+  // Shrink font size until the text fits the width
+  function fitText(ctx, text, maxWidth, weight, startPx, family) {
+    var px = startPx;
+    ctx.font = weight + " " + px + "px " + family;
+    while (ctx.measureText(text).width > maxWidth && px > 14) {
+      px -= 2;
+      ctx.font = weight + " " + px + "px " + family;
+    }
+  }
+
+  function drawField(ctx, label, value, x, y, valueFont) {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillText(label, x, y);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = valueFont;
+    ctx.fillText(value, x, y + 34);
+  }
+
+  function todayDisplay() {
+    var d = new Date();
+    return pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear();
+  }
+
+  async function drawMembershipCard(data) {
+    var HEAD = "Montserrat, Inter, sans-serif";
+    var BODY = "Inter, sans-serif";
+    var W = 1012, H = 638; // card layout units (exported at 2x)
+    var ctx = idCanvas.getContext("2d");
+
+    if (document.fonts && document.fonts.load) {
+      try {
+        await document.fonts.load("700 40px Montserrat");
+        await document.fonts.load("500 16px Inter");
+      } catch (e) { /* use fallback fonts */ }
+    }
+
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#071a33");
+    bg.addColorStop(0.55, "#0b2a52");
+    bg.addColorStop(1, "#0f3d7a");
+    roundRect(ctx, 0, 0, W, H, 28);
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    var glow = ctx.createRadialGradient(W, H, 0, W, H, 520);
+    glow.addColorStop(0, "rgba(212,175,55,0.18)");
+    glow.addColorStop(1, "rgba(212,175,55,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Gold frame
+    roundRect(ctx, 16, 16, W - 32, H - 32, 20);
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Left panel: Ratan Tata portrait
+    var LX = 40, LY = 40, LW = 330, LH = 400;
+    var ratan = await loadImage(RATAN_IMAGE);
+    ctx.save();
+    roundRect(ctx, LX, LY, LW, LH, 18);
+    ctx.clip();
+    if (ratan) {
+      drawCover(ctx, ratan, LX, LY, LW, LH, 0.12);
+    } else {
+      ctx.fillStyle = "#13305a";
+      ctx.fillRect(LX, LY, LW, LH);
+    }
+    var shade = ctx.createLinearGradient(0, LY + LH * 0.5, 0, LY + LH);
+    shade.addColorStop(0, "rgba(7,26,51,0)");
+    shade.addColorStop(1, "rgba(7,26,51,0.9)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(LX, LY, LW, LH);
+    ctx.restore();
+    roundRect(ctx, LX, LY, LW, LH, 18);
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Member photo, overlapping the bottom of the portrait
+    var cx = LX + LW / 2, cy = LY + LH + 6, r = 66;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#d4af37";
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#13305a";
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    if (data.photoBlob) {
+      var photoUrl = URL.createObjectURL(data.photoBlob);
+      var pimg = await loadImage(photoUrl);
+      if (pimg) drawCover(ctx, pimg, cx - r, cy - r, r * 2, r * 2, 0.5);
+      URL.revokeObjectURL(photoUrl);
+    }
+    ctx.restore();
+
+    // Member ID under the photo
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "600 12px " + BODY;
+    ctx.fillText("MEMBER ID", cx, 556);
+    ctx.fillStyle = "#f1dc9a";
+    ctx.font = "700 20px " + HEAD;
+    ctx.fillText(data.memberId, cx, 584);
+
+    // Right panel: header
+    var RX = 410, RW = 556;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f1dc9a";
+    ctx.font = "700 24px " + HEAD;
+    ctx.fillText("SRI RATAN TATA SEVA SAMITHI", RX, 96);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "600 14px " + BODY;
+    ctx.fillText("MEMBERSHIP IDENTITY CARD", RX, 122);
+
+    ctx.strokeStyle = "rgba(212,175,55,0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(RX, 142);
+    ctx.lineTo(RX + RW, 142);
+    ctx.stroke();
+
+    // Name
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "600 13px " + BODY;
+    ctx.textAlign = "left";
+    ctx.fillText("MEMBER NAME", RX, 186);
+    ctx.fillStyle = "#ffffff";
+    fitText(ctx, data.name, RW, "700", 40, HEAD);
+    ctx.fillText(data.name, RX, 228);
+
+    // Details
+    var maskedMobile = "+91 XXXXXX" + data.mobile.slice(-4);
+    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 290, "600 24px " + HEAD);
+    drawField(ctx, "MOBILE", maskedMobile, RX + 270, 290, "600 24px " + HEAD);
+    drawField(ctx, "MEMBER SINCE", todayDisplay(), RX, 378, "600 24px " + HEAD);
+    drawField(ctx, "MEMBERSHIP", "Active", RX + 270, 378, "600 24px " + HEAD);
+
+    // Footer
+    ctx.strokeStyle = "rgba(212,175,55,0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(RX, 470);
+    ctx.lineTo(RX + RW, 470);
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "500 14px " + BODY;
+    ctx.fillText("Membership of Sri Ratan Tata Seva Samithi", RX, 500);
+
+    ctx.fillStyle = "#f1dc9a";
+    ctx.font = "600 13px " + BODY;
+    ctx.fillText("sriratantatasevasamithi.org", RX, 548);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "500 12px " + BODY;
+    ctx.fillText("Designed by NTS Technologies, Tirupati", RX + RW, 548);
+  }
+
+  async function showIdCard(data) {
+    await drawMembershipCard(data);
+    cardFileName = "RTSS-ID-" + data.memberId;
+    memberIdText.textContent = data.memberId;
+    idResult.hidden = false;
+    idResult.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // Download the card as a PDF sized like a standard ID card (85.6 x 54 mm)
+  downloadIdBtn.addEventListener("click", function () {
+    var jsPDFlib = window.jspdf && window.jspdf.jsPDF;
+    var imageData = idCanvas.toDataURL("image/jpeg", 0.95);
+    if (!jsPDFlib) {
+      var link = document.createElement("a");
+      link.href = idCanvas.toDataURL("image/png");
+      link.download = cardFileName + ".png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      return;
+    }
+    var pdf = new jsPDFlib({ orientation: "landscape", unit: "mm", format: [85.6, 54] });
+    pdf.addImage(imageData, "JPEG", 0, 0, 85.6, 54);
+    pdf.save(cardFileName + ".pdf");
+  });
+
   // ----- Submit -----
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -273,9 +516,11 @@
       });
       if (up.error) throw up.error;
 
-      // 2) Save the member details
+      // 2) Save the member details (with generated membership ID)
+      var memberId = makeMemberId();
       var ins = await client.from("registrations").insert({
         id: id,
+        member_id: memberId,
         full_name: fullName.value.trim(),
         date_of_birth: dob,
         mobile: mobile.value.trim(),
@@ -286,11 +531,25 @@
       });
       if (ins.error) throw ins.error;
 
-      // 3) Success
+      // 3) Keep card details before the form is cleared
+      var cardData = {
+        name: fullName.value.trim(),
+        dob: pad(parseInt(dobDay.value, 10)) + "-" + pad(parseInt(dobMonth.value, 10)) + "-" + dobYear.value,
+        mobile: mobile.value.trim(),
+        memberId: memberId,
+        photoBlob: photoBlob
+      };
+
+      // 4) Success message, reset the form, show the ID card
       form.reset();
       clearPhoto();
       stopCamera();
-      showMsg("Thank you! Your registration is received. Membership will be confirmed after verification.", "success");
+      showMsg("Welcome to Sri Ratan Tata Seva Samithi! Your membership ID card is ready below.", "success");
+      try {
+        await showIdCard(cardData);
+      } catch (cardErr) {
+        showMsg("Your registration is saved. The ID card could not be shown here, please contact us by email.", "error");
+      }
     } catch (err) {
       showMsg(friendlyError(err), "error");
     } finally {
