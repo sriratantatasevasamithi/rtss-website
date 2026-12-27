@@ -70,6 +70,8 @@
   var removePhotoBtn = $("removePhotoBtn");
   var submitBtn = $("submitBtn");
   var formMsg = $("formMsg");
+  var memberCountBox = $("memberCountBox");
+  var memberCountEl = $("memberCount");
 
   var photoBlob = null;
   var stream = null;
@@ -241,6 +243,16 @@
     return "Could not save your registration right now. Please try again, or contact us by email.";
   }
 
+  // ----- Member count (shown automatically on the page) -----
+  function refreshMemberCount() {
+    if (!client) return;
+    client.rpc("member_count").then(function (res) {
+      if (res.error || res.data === null || res.data === undefined) return;
+      memberCountEl.textContent = String(res.data);
+      memberCountBox.hidden = false;
+    });
+  }
+
   // ----- Membership ID card -----
   var RATAN_IMAGE = "images/d07ffa98-9973-496e-ab8e-438bff4157fc.png";
   var idResult = $("idResult");
@@ -248,16 +260,6 @@
   var downloadIdBtn = $("downloadIdBtn");
   var memberIdText = $("memberIdText");
   var cardFileName = "RTSS-ID";
-
-  // Membership ID like RTSS-26-7K3M9Q (no 0/O/1/I to avoid confusion)
-  function makeMemberId() {
-    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    var bytes = new Uint32Array(6);
-    window.crypto.getRandomValues(bytes);
-    var code = "";
-    for (var i = 0; i < 6; i++) code += chars.charAt(bytes[i] % chars.length);
-    return "RTSS-" + String(new Date().getFullYear()).slice(2) + "-" + code;
-  }
 
   function loadImage(src) {
     return new Promise(function (resolve) {
@@ -298,15 +300,15 @@
     }
   }
 
-  // Label (small, muted) with value (large, white) underneath
+  // Bright gold label with a bold white value underneath
   function drawField(ctx, label, value, x, y, valueFont) {
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(241,220,154,0.9)";
-    ctx.font = "600 15px Inter, sans-serif";
+    ctx.fillStyle = "#ffd76a";
+    ctx.font = "700 15px Inter, sans-serif";
     ctx.fillText(label, x, y);
     ctx.fillStyle = "#ffffff";
     ctx.font = valueFont;
-    ctx.fillText(value, x, y + 38);
+    ctx.fillText(value, x, y + 40);
   }
 
   function todayDisplay() {
@@ -315,7 +317,7 @@
   }
 
   function goldRule(ctx, x1, x2, y, alpha) {
-    ctx.strokeStyle = "rgba(212,175,55," + (alpha || 0.55) + ")";
+    ctx.strokeStyle = "rgba(212,175,55," + (alpha || 0.6) + ")";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x1, y);
@@ -327,7 +329,7 @@
     var HEAD = "Montserrat, Inter, sans-serif";
     var BODY = "Inter, sans-serif";
     var GOLD = "#d4af37";
-    var GOLD_SOFT = "#f1dc9a";
+    var GOLD_BRIGHT = "#ffd76a";
     var W = 1012, H = 638; // card layout units (exported at 2x)
     var ctx = idCanvas.getContext("2d");
 
@@ -366,7 +368,7 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Left: Ratan Tata portrait (smaller)
+    // Left: Ratan Tata portrait
     var LX = 44, LY = 44, LW = 290, LH = 340;
     var ratan = await loadImage(RATAN_IMAGE);
     ctx.save();
@@ -392,16 +394,16 @@
     // Left: member ID block under the portrait
     var LCX = LX + LW / 2;
     ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 14px " + BODY;
+    ctx.fillText("MEMBER ID", LCX, 420);
+    ctx.fillStyle = GOLD_BRIGHT;
+    ctx.font = "700 28px " + HEAD;
+    ctx.fillText(data.memberId, LCX, 457);
+    goldRule(ctx, LX + 30, LX + LW - 30, 478, 0.6);
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
     ctx.font = "600 14px " + BODY;
-    ctx.fillText("MEMBER ID", LCX, 418);
-    ctx.fillStyle = GOLD_SOFT;
-    ctx.font = "700 27px " + HEAD;
-    ctx.fillText(data.memberId, LCX, 455);
-    goldRule(ctx, LX + 30, LX + LW - 30, 476, 0.5);
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "500 13px " + BODY;
-    ctx.fillText("Issued by Sri Ratan Tata Seva Samithi", LCX, 502);
+    ctx.fillText("Issued by Sri Ratan Tata Seva Samithi", LCX, 504);
 
     // Right: member photo, square with gold frame
     var PX = 740, PY = 178, PS = 218;
@@ -424,39 +426,46 @@
     // Right: header
     var RX = 370, RR = 962;
     ctx.textAlign = "left";
-    ctx.fillStyle = GOLD_SOFT;
+    ctx.fillStyle = GOLD_BRIGHT;
     fitText(ctx, "SRI RATAN TATA SEVA SAMITHI", RR - RX, "700", 30, HEAD);
     ctx.fillText("SRI RATAN TATA SEVA SAMITHI", RX, 92);
-    ctx.fillStyle = "rgba(255,255,255,0.8)";
-    ctx.font = "600 16px " + BODY;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 16px " + BODY;
     ctx.fillText("MEMBERSHIP IDENTITY CARD", RX, 124);
     goldRule(ctx, RX, RR, 146);
 
-    // Right: name (fits the space left of the photo)
-    ctx.fillStyle = GOLD_SOFT;
-    ctx.font = "600 15px " + BODY;
+    // Right: name
+    ctx.fillStyle = GOLD_BRIGHT;
+    ctx.font = "700 15px " + BODY;
     ctx.fillText("MEMBER NAME", RX, 196);
     ctx.fillStyle = "#ffffff";
-    fitText(ctx, data.name, PX - RX - 24, "700", 40, HEAD);
-    ctx.fillText(data.name, RX, 240);
+    fitText(ctx, data.name, PX - RX - 24, "700", 44, HEAD);
+    ctx.fillText(data.name, RX, 242);
 
     // Right: details
     var maskedMobile = "+91 XXXXXX" + data.mobile.slice(-4);
-    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 296, "600 26px " + HEAD);
-    drawField(ctx, "MOBILE", maskedMobile, RX, 388, "600 26px " + HEAD);
-    drawField(ctx, "MEMBER SINCE", todayDisplay(), RX, 480, "600 26px " + HEAD);
-    drawField(ctx, "MEMBERSHIP", "Active", RX + 270, 480, "600 26px " + HEAD);
+    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 296, "700 28px " + HEAD);
+    drawField(ctx, "MOBILE", maskedMobile, RX, 388, "700 28px " + HEAD);
+    drawField(ctx, "MEMBER SINCE", todayDisplay(), RX, 480, "700 28px " + HEAD);
+    drawField(ctx, "MEMBERSHIP", "Active", RX + 270, 480, "700 28px " + HEAD);
 
     // Footer
-    goldRule(ctx, RX, RR, 560);
+    goldRule(ctx, RX, RR, 556);
     ctx.textAlign = "left";
-    ctx.fillStyle = GOLD_SOFT;
-    ctx.font = "600 15px " + BODY;
+    ctx.fillStyle = GOLD_BRIGHT;
+    ctx.font = "700 15px " + BODY;
     ctx.fillText("sriratantatasevasamithi.org", RX, 598);
-    ctx.textAlign = "right";
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "500 13px " + BODY;
-    ctx.fillText("Designed by NTS Technologies, Tirupati", RR, 598);
+
+    // Credit as a highlighted gold tag
+    var credit = "Designed by NTS Technologies, Tirupati";
+    ctx.font = "700 14px " + BODY;
+    var cw = ctx.measureText(credit).width + 36;
+    roundRect(ctx, RR - cw, 576, cw, 32, 16);
+    ctx.fillStyle = GOLD_BRIGHT;
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#071a33";
+    ctx.fillText(credit, RR - cw / 2, 597);
   }
 
   async function showIdCard(data) {
@@ -515,20 +524,16 @@
       });
       if (up.error) throw up.error;
 
-      // 2) Save the member details (with generated membership ID)
-      var memberId = makeMemberId();
-      var ins = await client.from("registrations").insert({
-        id: id,
-        member_id: memberId,
-        full_name: fullName.value.trim(),
-        date_of_birth: dob,
-        mobile: mobile.value.trim(),
-        photo_path: photoPath,
-        consent: true,
-        status: "pending",
-        source: "website"
+      // 2) Save member details. The server creates the next sequential ID (RTSS-26-0001, 0002, ...)
+      var rpc = await client.rpc("register_member", {
+        p_id: id,
+        p_full_name: fullName.value.trim(),
+        p_dob: dob,
+        p_mobile: mobile.value.trim(),
+        p_photo_path: photoPath
       });
-      if (ins.error) throw ins.error;
+      if (rpc.error) throw rpc.error;
+      var memberId = rpc.data;
 
       // 3) Keep card details before the form is cleared
       var cardData = {
@@ -539,11 +544,12 @@
         photoBlob: photoBlob
       };
 
-      // 4) Success message, reset the form, show the ID card
+      // 4) Success message, reset the form, show the ID card, update count
       form.reset();
       clearPhoto();
       stopCamera();
       showMsg("Welcome to Sri Ratan Tata Seva Samithi! Your membership ID card is ready below.", "success");
+      refreshMemberCount();
       try {
         await showIdCard(cardData);
       } catch (cardErr) {
@@ -556,4 +562,7 @@
       submitBtn.textContent = "Submit Registration";
     }
   });
+
+  // Show the current count when the page loads
+  refreshMemberCount();
 })();
