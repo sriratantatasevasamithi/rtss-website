@@ -575,6 +575,98 @@ input:focus {
 .gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .gallery-item figcaption { padding: 14px 16px; font-size: 0.9rem; color: var(--muted); }
 
+/* ---------- Mission, Vision, Values ---------- */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 26px;
+}
+.pillar {
+  padding: 40px 34px 36px;
+  border-radius: var(--radius);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  box-shadow: 0 10px 30px rgba(7, 26, 51, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.pillar:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow);
+}
+.pillar-tag {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--blue-600);
+}
+.pillar h3 {
+  color: var(--navy-900);
+  font-size: 1.5rem;
+  margin: 10px 0 14px;
+}
+.pillar p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.values {
+  margin-top: 56px;
+  padding: 46px 40px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--navy-900), var(--blue-700));
+  box-shadow: var(--shadow);
+  color: var(--white);
+  text-align: center;
+}
+.values-title {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
+  margin-bottom: 30px;
+}
+.values-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+}
+.values-list li {
+  padding: 0 10px;
+  border-left: 1px solid rgba(212, 175, 55, 0.35);
+}
+.values-list li:first-child {
+  border-left: none;
+}
+.values-list strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.values-list span {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 900px) {
+  .pillars { grid-template-columns: 1fr; }
+  .values-list { grid-template-columns: repeat(2, 1fr); gap: 26px 20px; }
+  .values-list li:nth-child(odd) { border-left: none; }
+}
+@media (max-width: 600px) {
+  .pillar { padding: 32px 24px 28px; }
+  .values { padding: 34px 22px; }
+  .values-list { grid-template-columns: 1fr; gap: 22px; }
+  .values-list li { border-left: none; padding: 0; }
+}
+
 /* ---------- About text ---------- */
 .about-text p { color: var(--muted); margin-top: 14px; }
 
