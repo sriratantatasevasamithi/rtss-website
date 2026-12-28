@@ -428,13 +428,13 @@
   // details are drawn on top of it, at the positions below.
   var CARD_W = 1501, CARD_H = 977;
   var CARD_LAYOUT = {
-    name:       { x: 657, y: 343, maxW: 340, size: 40 },
-    dob:        { x: 657, y: 435 },
-    mobile:     { x: 657, y: 518 },
-    membership: { x: 657, y: 604 },
-    issued:     { x: 657, y: 690 },
+    name:       { x: 657, y: 353, maxW: 340, size: 40 },
+    dob:        { x: 657, y: 447 },
+    mobile:     { x: 657, y: 534 },
+    membership: { x: 657, y: 624 },
+    issued:     { x: 657, y: 712 },
     photo:      { x: 1104, y: 254, size: 300 },
-    memberId:   { cx: 1259, y: 668, size: 30 },
+    memberId:   { cx: 1259, y: 686, size: 30 },
     qr:         { x: 1187, y: 690, size: 128 }
   };
 
@@ -483,7 +483,7 @@
     fitText(ctx, data.name, L.name.maxW, "700", L.name.size, FONT);
     ctx.fillText(data.name, L.name.x, L.name.y);
 
-    ctx.font = "700 30px " + FONT;
+    ctx.font = "700 27px " + FONT;
     ctx.fillText(data.dob, L.dob.x, L.dob.y);
     ctx.fillText("+91 " + data.mobile, L.mobile.x, L.mobile.y);
     ctx.fillText("Active", L.membership.x, L.membership.y);
