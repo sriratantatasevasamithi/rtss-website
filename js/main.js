@@ -499,21 +499,6 @@
       ctx.fillText("RT", 100, 82);
     }
 
-    // Symbol under the logo: images/india-symbol.png (falls back to the tricolour swoosh)
-    var symbolImg = await loadImage("images/india-symbol.png");
-    if (symbolImg) {
-      drawContain(ctx, symbolImg, 40, 120, 140, 36);
-    } else {
-      [["#ff9933", 0], ["#c9d3e0", 5], ["#138808", 10]].forEach(function (w) {
-        ctx.beginPath();
-        ctx.moveTo(44, 120 + w[1]);
-        ctx.bezierCurveTo(90, 106 + w[1], 124, 138 + w[1], 178, 114 + w[1]);
-        ctx.strokeStyle = w[0];
-        ctx.lineWidth = 4;
-        ctx.stroke();
-      });
-    }
-
     ctx.beginPath();
     ctx.moveTo(206, 30);
     ctx.lineTo(206, 124);
@@ -529,6 +514,11 @@
     ctx.font = "700 36px " + FONT;
     ctx.fillStyle = NAVY_TEXT;
     spacedText(ctx, "SEVA SAMITHI", 230, 116, 6, "left");
+    ctx.textAlign = "right";
+    ctx.font = "700 12px " + FONT;
+    ctx.fillStyle = GOLD_DARK;
+    ctx.fillText("Powered by NTS Technologies, Tirupati", 985, 116);
+    ctx.textAlign = "left";
 
     roundRect(ctx, 230, 124, 470, 28, 14);
     ctx.fillStyle = goldGrad(230, 124, 700, 152);
@@ -681,9 +671,6 @@
     ctx.fillStyle = NAVY_TEXT;
     ctx.fillText("sriratantatasevasamithi.org", 84, 606);
 
-    ctx.font = "700 12px " + FONT;
-    ctx.fillStyle = GOLD_DARK;
-    spacedText(ctx, "Designed by NTS Technologies, Tirupati", 84, 628, 0.3, "left");
 
     ctx.beginPath();
     ctx.moveTo(612, 584);
@@ -702,13 +689,13 @@
     ctx.restore();
 
     // 10. Outer gold frame
-    roundRect(ctx, 6, 6, W - 12, H - 12, 22);
+    roundRect(ctx, 6, 6, W - 12, H - 12, 24);
     ctx.strokeStyle = edgeG;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 12;
     ctx.stroke();
-    roundRect(ctx, 15, 15, W - 30, H - 30, 16);
-    ctx.strokeStyle = "rgba(212,175,55,0.6)";
-    ctx.lineWidth = 1.2;
+    roundRect(ctx, 13, 13, W - 26, H - 26, 16);
+    ctx.strokeStyle = "rgba(255,215,106,0.9)";
+    ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 
