@@ -346,117 +346,183 @@
     return pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear();
   }
 
+  // Small gold line icons for the detail rows
+  function drawCardIcon(ctx, type, cx, cy, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    if (type === "name") {
+      ctx.beginPath(); ctx.arc(cx, cy - 4, 4.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + 12, 9, Math.PI, Math.PI * 2); ctx.stroke();
+    } else if (type === "calendar") {
+      roundRect(ctx, cx - 9, cy - 8, 18, 17, 3); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy - 2); ctx.lineTo(cx + 9, cy - 2);
+      ctx.moveTo(cx - 4, cy - 12); ctx.lineTo(cx - 4, cy - 8);
+      ctx.moveTo(cx + 4, cy - 12); ctx.lineTo(cx + 4, cy - 8);
+      ctx.stroke();
+    } else if (type === "phone") {
+      roundRect(ctx, cx - 6, cy - 11, 12, 22, 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 2, cy + 7); ctx.lineTo(cx + 2, cy + 7); ctx.stroke();
+    } else if (type === "group") {
+      ctx.beginPath(); ctx.arc(cx - 4, cy - 4, 3.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 5, cy - 3, 3, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 4, cy + 12, 7, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 5, cy + 11, 6, Math.PI, Math.PI * 2); ctx.stroke();
+    } else { // check
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, cy); ctx.lineTo(cx - 1, cy + 4); ctx.lineTo(cx + 6, cy - 4);
+      ctx.stroke();
+    }
+  }
+
   async function drawMembershipCard(data) {
-    // One clean sans-serif family across the card (Arial Bold style)
     var FONT = "Arial, Helvetica, sans-serif";
-    var SERIF = FONT;
-    var SANS = FONT;
-    var BODY = FONT;
     var GOLD = "#d4af37";
     var GOLD_BRIGHT = "#ffd76a";
+    var GOLD_DARK = "#9a7419";
     var NAVY = "#071a33";
+    var NAVY_TEXT = "#0b2a52";
     var W = 1012, H = 638; // card layout units (exported at 2x)
     var ctx = idCanvas.getContext("2d");
 
     if (document.fonts && document.fonts.load) {
-      try {
-        await document.fonts.load("700 40px Arial");
-      } catch (e) { /* use fallback fonts */ }
+      try { await document.fonts.load("700 40px Arial"); } catch (e) { /* fallback fonts */ }
+    }
+
+    function goldGrad(x0, y0, x1, y1) {
+      var g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, "#b8912a");
+      g.addColorStop(0.5, GOLD_BRIGHT);
+      g.addColorStop(1, "#c9a227");
+      return g;
+    }
+
+    // The curve between the white header and the blue body
+    function bodyPath() {
+      ctx.beginPath();
+      ctx.moveTo(0, 150);
+      ctx.bezierCurveTo(W * 0.35, 196, W * 0.68, 108, W, 146);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
     }
 
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Base: deep navy gradient
-    var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#04122a");
-    bg.addColorStop(0.5, "#0a2650");
-    bg.addColorStop(1, "#12407c");
-    roundRect(ctx, 0, 0, W, H, 26);
-    ctx.fillStyle = bg;
-    ctx.fill();
-
     ctx.save();
     roundRect(ctx, 0, 0, W, H, 26);
     ctx.clip();
 
-    // 2. Fine diagonal texture (security-print look)
-    ctx.strokeStyle = "rgba(212,175,55,0.045)";
-    ctx.lineWidth = 1;
-    for (var k = -H; k < W; k += 16) {
-      ctx.beginPath();
-      ctx.moveTo(k, 0);
-      ctx.lineTo(k + H, H);
-      ctx.stroke();
-    }
-
-    // 3. One large, tilted organisation-name watermark (clean, not cluttered)
-    ctx.save();
-    ctx.translate(W / 2, H / 2);
-    ctx.rotate(-Math.PI / 12);
-    ctx.font = "700 58px " + SERIF;
-    ctx.fillStyle = "rgba(212,175,55,0.07)";
-    ctx.textAlign = "center";
-    ctx.fillText("SRI RATAN TATA SEVA SAMITHI", 0, 0);
-    ctx.restore();
-
-    // 4. Soft light sheen across the card
-    var sheen = ctx.createLinearGradient(0, 0, W, H);
-    sheen.addColorStop(0.35, "rgba(255,255,255,0)");
-    sheen.addColorStop(0.5, "rgba(255,255,255,0.07)");
-    sheen.addColorStop(0.65, "rgba(255,255,255,0)");
-    ctx.fillStyle = sheen;
+    // 1. White header background
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
 
-    // 5. Header bar in gold gradient
-    var hb = ctx.createLinearGradient(22, 22, W - 22, 114);
-    hb.addColorStop(0, "#b8912a");
-    hb.addColorStop(0.5, "#ffd76a");
-    hb.addColorStop(1, "#c9a227");
-    ctx.fillStyle = hb;
-    ctx.fillRect(22, 22, W - 44, 92);
+    // 2. Blue body with soft glow and swooshes
+    ctx.save();
+    bodyPath();
+    ctx.clip();
+    var bodyG = ctx.createLinearGradient(0, 150, W, H);
+    bodyG.addColorStop(0, "#0d3a7a");
+    bodyG.addColorStop(0.55, "#0a2a5e");
+    bodyG.addColorStop(1, "#061a3d");
+    ctx.fillStyle = bodyG;
+    ctx.fillRect(0, 0, W, H);
+
+    var glow = ctx.createRadialGradient(240, 340, 20, 240, 340, 320);
+    glow.addColorStop(0, "rgba(77,143,224,0.35)");
+    glow.addColorStop(1, "rgba(77,143,224,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(120,170,240,0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(380, 640);
+    ctx.bezierCurveTo(560, 520, 760, 610, 1020, 500);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(120,170,240,0.14)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(300, 640);
+    ctx.bezierCurveTo(520, 560, 800, 640, 1020, 540);
+    ctx.stroke();
     ctx.restore();
 
-    // 6. Official double frame
-    roundRect(ctx, 14, 14, W - 28, H - 28, 22);
-    ctx.strokeStyle = GOLD;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    roundRect(ctx, 22, 22, W - 44, H - 44, 18);
-    ctx.strokeStyle = "rgba(212,175,55,0.35)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    goldRule(ctx, 22, W - 22, 114, 0.9);
-
-    // 7. Header: monogram seal + organisation name (navy on gold)
+    // 3. Gold edge along the header/body curve
+    var edgeG = ctx.createLinearGradient(0, 0, W, 0);
+    edgeG.addColorStop(0, GOLD_DARK);
+    edgeG.addColorStop(0.5, GOLD_BRIGHT);
+    edgeG.addColorStop(1, GOLD);
     ctx.beginPath();
-    ctx.arc(94, 68, 32, 0, Math.PI * 2);
+    ctx.moveTo(0, 150);
+    ctx.bezierCurveTo(W * 0.35, 196, W * 0.68, 108, W, 146);
+    ctx.strokeStyle = edgeG;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 4. White footer strip with gold top line
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 574, W, H - 574);
+    ctx.fillStyle = edgeG;
+    ctx.fillRect(0, 572, W, 2.5);
+
+    // 5. Header: RT seal, tricolour swoosh, title, membership pill
+    ctx.beginPath();
+    ctx.arc(100, 72, 44, 0, Math.PI * 2);
     ctx.fillStyle = NAVY;
     ctx.fill();
     ctx.strokeStyle = GOLD_BRIGHT;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(100, 72, 37, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,215,106,0.45)";
+    ctx.lineWidth = 1;
     ctx.stroke();
     ctx.textAlign = "center";
     ctx.fillStyle = GOLD_BRIGHT;
-    ctx.font = "700 24px " + SERIF;
-    ctx.fillText("RT", 94, 77);
+    ctx.font = "700 30px " + FONT;
+    ctx.fillText("RT", 100, 82);
+
+    [["#ff9933", 0], ["#c9d3e0", 5], ["#138808", 10]].forEach(function (w) {
+      ctx.beginPath();
+      ctx.moveTo(44, 120 + w[1]);
+      ctx.bezierCurveTo(90, 106 + w[1], 124, 138 + w[1], 178, 114 + w[1]);
+      ctx.strokeStyle = w[0];
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    });
+
+    ctx.beginPath();
+    ctx.moveTo(206, 30);
+    ctx.lineTo(206, 124);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
     ctx.textAlign = "left";
+    ctx.fillStyle = NAVY_TEXT;
+    fitText(ctx, "SRI RATAN TATA", 540, "700", 54, FONT);
+    ctx.fillText("SRI RATAN TATA", 230, 74);
+
+    ctx.font = "700 36px " + FONT;
+    ctx.fillStyle = NAVY_TEXT;
+    spacedText(ctx, "SEVA SAMITHI", 230, 116, 6, "left");
+
+    roundRect(ctx, 230, 124, 470, 28, 14);
+    ctx.fillStyle = goldGrad(230, 124, 700, 152);
+    ctx.fill();
+    ctx.font = "700 15px " + FONT;
     ctx.fillStyle = NAVY;
-    fitText(ctx, "SRI RATAN TATA SEVA SAMITHI", 640, "700", 30, SERIF);
-    ctx.fillText("SRI RATAN TATA SEVA SAMITHI", 146, 66);
+    spacedText(ctx, "MEMBERSHIP IDENTITY CARD", 465, 143, 3, "center");
 
-    ctx.fillStyle = "#0b2a52";
-    ctx.font = "700 14px " + BODY;
-    spacedText(ctx, "MEMBERSHIP IDENTITY CARD", 146, 92, 3, "left");
-
-    // 8. Left column: Ratan Tata portrait + member ID
-    var LX = 50, LY = 136, LW = 280, LH = 296;
-    var LCX = LX + LW / 2;
+    // 6. Left: Ratan Tata portrait with quote
+    var LX = 44, LY = 176, LW = 270, LH = 312;
     var ratan = await loadImage(RATAN_IMAGE);
     ctx.save();
-    roundRect(ctx, LX, LY, LW, LH, 14);
+    roundRect(ctx, LX, LY, LW, LH, 16);
     ctx.clip();
     if (ratan) {
       drawCover(ctx, ratan, LX, LY, LW, LH, 0.1);
@@ -464,83 +530,166 @@
       ctx.fillStyle = "#13305a";
       ctx.fillRect(LX, LY, LW, LH);
     }
-    var shade = ctx.createLinearGradient(0, LY + LH * 0.6, 0, LY + LH);
-    shade.addColorStop(0, "rgba(4,18,42,0)");
-    shade.addColorStop(1, "rgba(4,18,42,0.8)");
+    var shade = ctx.createLinearGradient(0, LY + LH * 0.55, 0, LY + LH);
+    shade.addColorStop(0, "rgba(6,26,61,0)");
+    shade.addColorStop(1, "rgba(6,26,61,0.85)");
     ctx.fillStyle = shade;
     ctx.fillRect(LX, LY, LW, LH);
     ctx.restore();
-    roundRect(ctx, LX, LY, LW, LH, 14);
+    roundRect(ctx, LX, LY, LW, LH, 16);
     ctx.strokeStyle = GOLD;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Member ID box
-    roundRect(ctx, LX, 452, LW, 58, 12);
-    ctx.fillStyle = "rgba(212,175,55,0.12)";
-    ctx.fill();
-    ctx.strokeStyle = GOLD;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.font = "700 11px " + BODY;
+    ctx.textAlign = "left";
+    ctx.font = "italic 700 15px " + FONT;
     ctx.fillStyle = GOLD_BRIGHT;
-    spacedText(ctx, "MEMBER ID", LCX, 472, 2.5, "center");
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 22px " + SANS;
-    ctx.fillText(data.memberId, LCX, 500);
+    ctx.fillText("\u201CIn the Service of Society,", 56, 516);
+    ctx.fillText("Inspired by Ratan Tata.\u201D", 56, 538);
 
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.font = "700 14px " + BODY;
-    ctx.fillText("Issued by Sri Ratan Tata Seva Samithi", LCX, 532);
+    // 7. Middle: detail rows with icons
+    ctx.beginPath();
+    ctx.moveTo(690, 186);
+    ctx.lineTo(690, 472);
+    ctx.strokeStyle = "rgba(212,175,55,0.5)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
 
-    // 9. Right column: member photo (square, gold frame)
-    var RX = 372, RR = 962;
-    var PX = 712, PY = 140, PS = 248;
-    roundRect(ctx, PX - 6, PY - 6, PS + 12, PS + 12, 20);
-    ctx.fillStyle = GOLD;
+    var RX = 398;
+    var rows = [
+      ["MEMBER NAME", data.name, "name"],
+      ["DATE OF BIRTH", data.dob, "calendar"],
+      ["MOBILE NUMBER", "+91 " + data.mobile, "phone"],
+      ["MEMBERSHIP", "Active", "group"],
+      ["ISSUED ON", todayDisplay(), "check"]
+    ];
+    rows.forEach(function (row, i) {
+      var labelY = 204 + i * 60;
+      drawCardIcon(ctx, row[2], 368, labelY + 14, GOLD_BRIGHT);
+
+      ctx.textAlign = "left";
+      ctx.font = "700 12px " + FONT;
+      ctx.fillStyle = GOLD_BRIGHT;
+      spacedText(ctx, row[0], RX, labelY, 2, "left");
+
+      ctx.fillStyle = "#ffffff";
+      if (i === 0) {
+        fitText(ctx, row[1], 274, "700", 30, FONT);
+      } else {
+        ctx.font = "700 24px " + FONT;
+      }
+      ctx.fillText(row[1], RX, labelY + 30);
+
+      if (i < rows.length - 1) {
+        goldRule(ctx, 376, 672, labelY + 46, 0.35);
+      }
+    });
+
+    // 8. Right: member photo, MEMBER ID, QR code
+    var PX = 716, PY = 176, PS = 212;
+    var cx = PX + PS / 2;
+    roundRect(ctx, PX - 6, PY - 6, PS + 12, PS + 12, 18);
+    ctx.fillStyle = goldGrad(PX, PY, PX + PS, PY + PS);
     ctx.fill();
     ctx.save();
-    roundRect(ctx, PX, PY, PS, PS, 16);
+    roundRect(ctx, PX, PY, PS, PS, 14);
     ctx.clip();
-    ctx.fillStyle = "#13305a";
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(PX, PY, PS, PS);
     if (data.photoBlob) {
       var photoUrl = URL.createObjectURL(data.photoBlob);
       var pimg = await loadImage(photoUrl);
-      if (pimg) drawCover(ctx, pimg, PX, PY, PS, PS, 0.35);
+      if (pimg) drawCover(ctx, pimg, PX, PY, PS, PS, 0.3);
       URL.revokeObjectURL(photoUrl);
     }
     ctx.restore();
 
-    // Name (serif, white)
-    ctx.font = "700 12px " + BODY;
-    ctx.fillStyle = GOLD_BRIGHT;
-    spacedText(ctx, "MEMBER NAME", RX, 172, 2.5, "left");
-    ctx.textAlign = "left";
+    roundRect(ctx, cx - 70, 402, 140, 22, 11);
+    ctx.fillStyle = goldGrad(cx - 70, 402, cx + 70, 424);
+    ctx.fill();
+    ctx.font = "700 11px " + FONT;
+    ctx.fillStyle = NAVY;
+    spacedText(ctx, "MEMBER ID", cx, 417, 2.5, "center");
+
+    roundRect(ctx, PX - 10, 412, PS + 20, 52, 10);
+    ctx.fillStyle = NAVY;
+    ctx.fill();
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    fitText(ctx, data.name, PX - RX - 30, "700", 42, SERIF);
-    ctx.fillText(data.name, RX, 216);
-    goldRule(ctx, RX, PX - 30, 238, 0.5);
+    fitText(ctx, data.memberId, PS + 8, "700", 26, FONT);
+    ctx.textAlign = "center";
+    ctx.fillText(data.memberId, cx, 446);
 
-    // Details: date of birth, full mobile number, membership
-    drawField(ctx, "DATE OF BIRTH", data.dob, RX, 276, "700 26px " + SANS);
-    goldRule(ctx, RX, PX - 30, 330, 0.3);
-    drawField(ctx, "MOBILE", "+91 " + data.mobile, RX, 340, "700 26px " + SANS);
-    goldRule(ctx, RX, RR, 400, 0.4);
-    drawField(ctx, "MEMBERSHIP", "Active", RX, 428, "700 26px " + SANS);
-    drawField(ctx, "ISSUED ON", todayDisplay(), RX + 268, 428, "700 26px " + SANS);
+    if (typeof qrcode === "function") {
+      try {
+        var qr = qrcode(0, "M");
+        qr.addData("https://sriratantatasevasamithi.org");
+        qr.make();
+        var n = qr.getModuleCount();
+        var QS = 76, qx = cx - QS / 2, qy = 478, cell = (QS - 8) / n;
+        roundRect(ctx, qx, qy, QS, QS, 6);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.fillStyle = NAVY;
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(qx + 4 + c * cell, qy + 4 + r * cell, cell + 0.4, cell + 0.4);
+            }
+          }
+        }
+      } catch (e) { /* QR is optional */ }
+    }
 
-    // 10. Footer: website + credit (highlighted text, no background)
-    goldRule(ctx, 50, RR, 556, 0.6);
+    // 9. Footer: website, credit, gold tagline band
+    ctx.beginPath();
+    ctx.arc(66, 600, 9, 0, Math.PI * 2);
+    ctx.strokeStyle = NAVY;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(66, 600, 4, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(57, 600); ctx.lineTo(75, 600);
+    ctx.stroke();
+
     ctx.textAlign = "left";
-    ctx.fillStyle = GOLD_BRIGHT;
-    ctx.font = "700 18px " + BODY;
-    ctx.fillText("sriratantatasevasamithi.org", 50, 594);
+    ctx.font = "700 18px " + FONT;
+    ctx.fillStyle = NAVY_TEXT;
+    ctx.fillText("sriratantatasevasamithi.org", 84, 606);
 
-    ctx.font = "700 16px " + BODY;
-    ctx.fillStyle = GOLD_BRIGHT;
-    spacedText(ctx, "Designed by NTS Technologies, Tirupati", RR, 594, 0.4, "right");
+    ctx.font = "700 12px " + FONT;
+    ctx.fillStyle = GOLD_DARK;
+    spacedText(ctx, "Designed by NTS Technologies, Tirupati", 84, 628, 0.3, "left");
+
+    ctx.beginPath();
+    ctx.moveTo(612, 584);
+    ctx.lineTo(W - 18, 584);
+    ctx.lineTo(W - 34, 630);
+    ctx.lineTo(596, 630);
+    ctx.closePath();
+    ctx.fillStyle = goldGrad(596, 584, W - 18, 630);
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.font = "italic 700 13px " + FONT;
+    ctx.fillStyle = NAVY;
+    ctx.fillText("A Social Service Initiative", 790, 602);
+    ctx.fillText("Inspired by Ratan Tata", 790, 620);
+
+    ctx.restore();
+
+    // 10. Outer gold frame
+    roundRect(ctx, 8, 8, W - 16, H - 16, 20);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    roundRect(ctx, 15, 15, W - 30, H - 30, 14);
+    ctx.strokeStyle = "rgba(212,175,55,0.45)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
   async function showIdCard(data) {
