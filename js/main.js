@@ -433,7 +433,7 @@
     mobile:     { x: 657, y: 534 },
     membership: { x: 657, y: 624 },
     issued:     { x: 657, y: 712 },
-    photo:      { x: 1118, y: 268, size: 272 },
+    photo:      { x: 1104, y: 270, w: 308, h: 299 },   // measured white area of the photo frame
     memberId:   { cx: 1259, y: 666, size: 30 },
     qr:         { x: 1193, y: 718, size: 116 }
   };
@@ -465,14 +465,14 @@
     // 2. Member photo (inside the template's photo frame)
     var P = L.photo;
     ctx.save();
-    roundRect(ctx, P.x, P.y, P.size, P.size, 10);
+    roundRect(ctx, P.x, P.y, P.w, P.h, 6);
     ctx.clip();
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(P.x, P.y, P.size, P.size);
+    ctx.fillRect(P.x, P.y, P.w, P.h);
     if (data.photoBlob) {
       var photoUrl = URL.createObjectURL(data.photoBlob);
       var pimg = await loadImage(photoUrl);
-      if (pimg) drawCover(ctx, pimg, P.x, P.y, P.size, P.size, 0.3);
+      if (pimg) drawCover(ctx, pimg, P.x, P.y, P.w, P.h, 0.3);
       URL.revokeObjectURL(photoUrl);
     }
     ctx.restore();
