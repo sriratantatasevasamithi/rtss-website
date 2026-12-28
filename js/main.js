@@ -383,6 +383,44 @@
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   }
 
+  // The template has a black margin around the gold border. Make only that
+  // outer black area transparent (flood fill from the image edges).
+  function removeOuterBlack(img, w, h) {
+    var off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    var octx = off.getContext("2d");
+    octx.drawImage(img, 0, 0, w, h);
+    var data = octx.getImageData(0, 0, w, h);
+    var px = data.data;
+    var seen = new Uint8Array(w * h);
+    var stack = [];
+
+    function isBlack(i) {
+      var k = i * 4;
+      return px[k] + px[k + 1] + px[k + 2] < 45;
+    }
+    function push(i) {
+      if (!seen[i] && isBlack(i)) {
+        seen[i] = 1;
+        stack.push(i);
+      }
+    }
+    for (var x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (var y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+
+    while (stack.length) {
+      var i = stack.pop();
+      px[i * 4 + 3] = 0;
+      if (i % w > 0) push(i - 1);
+      if (i % w < w - 1) push(i + 1);
+      if (i >= w) push(i - w);
+      if (i < w * (h - 1)) push(i + w);
+    }
+    octx.putImageData(data, 0, 0);
+    return off;
+  }
+
   // ID card design = images/template.png (1536 x 1024). Only the member's
   // details are drawn on top of it, at the positions below.
   var CARD_W = 1536, CARD_H = 1024;
@@ -415,7 +453,7 @@
     // 1. The design itself
     var tpl = await loadImage("images/template.png");
     if (tpl) {
-      ctx.drawImage(tpl, 0, 0, W, H);
+      ctx.drawImage(removeOuterBlack(tpl, W * 2, H * 2), 0, 0, W, H);
     } else {
       ctx.fillStyle = "#0a2a5e";
       ctx.fillRect(0, 0, W, H);
