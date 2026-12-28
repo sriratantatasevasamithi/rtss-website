@@ -383,8 +383,8 @@
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   }
 
-  // The template has a black margin around the gold border. Make only that
-  // outer black area transparent (flood fill from the image edges).
+  // The template's outside area is a grey/white checker pattern or black.
+  // Make only that outside area transparent (flood fill from the edges; the gold border stops it).
   function removeOuterBlack(img, w, h) {
     var off = document.createElement("canvas");
     off.width = w;
@@ -396,9 +396,12 @@
     var seen = new Uint8Array(w * h);
     var stack = [];
 
+    // Neutral (grey, white or black) pixels only, so the gold border stops the fill
     function isBlack(i) {
       var k = i * 4;
-      return px[k] + px[k + 1] + px[k + 2] < 45;
+      var mx = Math.max(px[k], px[k + 1], px[k + 2]);
+      var mn = Math.min(px[k], px[k + 1], px[k + 2]);
+      return mx - mn < 30;
     }
     function push(i) {
       if (!seen[i] && isBlack(i)) {
@@ -421,18 +424,18 @@
     return off;
   }
 
-  // ID card design = images/template.png (1536 x 1024). Only the member's
+  // ID card design = images/template.png (1501 x 977). Only the member's
   // details are drawn on top of it, at the positions below.
-  var CARD_W = 1536, CARD_H = 1024;
+  var CARD_W = 1501, CARD_H = 977;
   var CARD_LAYOUT = {
-    name:       { x: 671, y: 362, maxW: 380, size: 40 },
-    dob:        { x: 671, y: 455 },
-    mobile:     { x: 671, y: 543 },
-    membership: { x: 671, y: 632 },
-    issued:     { x: 671, y: 722 },
-    photo:      { x: 1122, y: 263, size: 316 },
-    memberId:   { cx: 1280, y: 672, size: 30 },
-    qr:         { x: 1214, y: 724, size: 132 }
+    name:       { x: 657, y: 343, maxW: 340, size: 40 },
+    dob:        { x: 657, y: 435 },
+    mobile:     { x: 657, y: 518 },
+    membership: { x: 657, y: 604 },
+    issued:     { x: 657, y: 690 },
+    photo:      { x: 1104, y: 254, size: 300 },
+    memberId:   { cx: 1259, y: 668, size: 30 },
+    qr:         { x: 1187, y: 690, size: 128 }
   };
 
   async function drawMembershipCard(data) {
@@ -534,8 +537,8 @@
       link.remove();
       return;
     }
-    var pdf = new jsPDFlib({ orientation: "landscape", unit: "mm", format: [85.6, 85.6 * 1024 / 1536] });
-    pdf.addImage(imageData, "JPEG", 0, 0, 85.6, 85.6 * 1024 / 1536);
+    var pdf = new jsPDFlib({ orientation: "landscape", unit: "mm", format: [85.6, 85.6 * 977 / 1501] });
+    pdf.addImage(imageData, "JPEG", 0, 0, 85.6, 85.6 * 977 / 1501);
     pdf.save(cardFileName + ".pdf");
   });
 
