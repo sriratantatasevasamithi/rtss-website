@@ -376,6 +376,13 @@
     }
   }
 
+  // Draw an image inside a box, keeping its proportions
+  function drawContain(ctx, img, x, y, w, h) {
+    var scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+    var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
   async function drawMembershipCard(data) {
     var FONT = "Arial, Helvetica, sans-serif";
     var GOLD = "#d4af37";
@@ -469,31 +476,43 @@
     ctx.fillRect(0, 572, W, 2.5);
 
     // 5. Header: RT seal, tricolour swoosh, title, membership pill
-    ctx.beginPath();
-    ctx.arc(100, 72, 44, 0, Math.PI * 2);
-    ctx.fillStyle = NAVY;
-    ctx.fill();
-    ctx.strokeStyle = GOLD_BRIGHT;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(100, 72, 37, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,215,106,0.45)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.textAlign = "center";
-    ctx.fillStyle = GOLD_BRIGHT;
-    ctx.font = "700 30px " + FONT;
-    ctx.fillText("RT", 100, 82);
-
-    [["#ff9933", 0], ["#c9d3e0", 5], ["#138808", 10]].forEach(function (w) {
+    // Top-left logo: images/ratan-logo.png (falls back to the RT seal if missing)
+    var logoImg = await loadImage("images/ratan-logo.png");
+    if (logoImg) {
+      drawContain(ctx, logoImg, 36, 14, 150, 104);
+    } else {
       ctx.beginPath();
-      ctx.moveTo(44, 120 + w[1]);
-      ctx.bezierCurveTo(90, 106 + w[1], 124, 138 + w[1], 178, 114 + w[1]);
-      ctx.strokeStyle = w[0];
+      ctx.arc(100, 72, 44, 0, Math.PI * 2);
+      ctx.fillStyle = NAVY;
+      ctx.fill();
+      ctx.strokeStyle = GOLD_BRIGHT;
       ctx.lineWidth = 4;
       ctx.stroke();
-    });
+      ctx.beginPath();
+      ctx.arc(100, 72, 37, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,215,106,0.45)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = GOLD_BRIGHT;
+      ctx.font = "700 30px " + FONT;
+      ctx.fillText("RT", 100, 82);
+    }
+
+    // Symbol under the logo: images/india-symbol.png (falls back to the tricolour swoosh)
+    var symbolImg = await loadImage("images/india-symbol.png");
+    if (symbolImg) {
+      drawContain(ctx, symbolImg, 40, 120, 140, 36);
+    } else {
+      [["#ff9933", 0], ["#c9d3e0", 5], ["#138808", 10]].forEach(function (w) {
+        ctx.beginPath();
+        ctx.moveTo(44, 120 + w[1]);
+        ctx.bezierCurveTo(90, 106 + w[1], 124, 138 + w[1], 178, 114 + w[1]);
+        ctx.strokeStyle = w[0];
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      });
+    }
 
     ctx.beginPath();
     ctx.moveTo(206, 30);
@@ -604,14 +623,8 @@
     }
     ctx.restore();
 
-    roundRect(ctx, cx - 70, 402, 140, 22, 11);
-    ctx.fillStyle = goldGrad(cx - 70, 402, cx + 70, 424);
-    ctx.fill();
-    ctx.font = "700 11px " + FONT;
-    ctx.fillStyle = NAVY;
-    spacedText(ctx, "MEMBER ID", cx, 417, 2.5, "center");
-
-    roundRect(ctx, PX - 10, 412, PS + 20, 52, 10);
+    // Member ID box first, then the gold "MEMBER ID" tab on its top edge
+    roundRect(ctx, PX - 10, 432, PS + 20, 52, 10);
     ctx.fillStyle = NAVY;
     ctx.fill();
     ctx.strokeStyle = GOLD;
@@ -620,7 +633,14 @@
     ctx.fillStyle = "#ffffff";
     fitText(ctx, data.memberId, PS + 8, "700", 26, FONT);
     ctx.textAlign = "center";
-    ctx.fillText(data.memberId, cx, 446);
+    ctx.fillText(data.memberId, cx, 466);
+
+    roundRect(ctx, cx - 70, 420, 140, 22, 11);
+    ctx.fillStyle = goldGrad(cx - 70, 420, cx + 70, 442);
+    ctx.fill();
+    ctx.font = "700 11px " + FONT;
+    ctx.fillStyle = NAVY;
+    spacedText(ctx, "MEMBER ID", cx, 435, 2.5, "center");
 
     if (typeof qrcode === "function") {
       try {
@@ -628,7 +648,7 @@
         qr.addData("https://sriratantatasevasamithi.org");
         qr.make();
         var n = qr.getModuleCount();
-        var QS = 76, qx = cx - QS / 2, qy = 478, cell = (QS - 8) / n;
+        var QS = 70, qx = cx - QS / 2, qy = 494, cell = (QS - 8) / n;
         roundRect(ctx, qx, qy, QS, QS, 6);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
@@ -682,13 +702,13 @@
     ctx.restore();
 
     // 10. Outer gold frame
-    roundRect(ctx, 8, 8, W - 16, H - 16, 20);
-    ctx.strokeStyle = GOLD;
-    ctx.lineWidth = 3;
+    roundRect(ctx, 6, 6, W - 12, H - 12, 22);
+    ctx.strokeStyle = edgeG;
+    ctx.lineWidth = 5;
     ctx.stroke();
-    roundRect(ctx, 15, 15, W - 30, H - 30, 14);
-    ctx.strokeStyle = "rgba(212,175,55,0.45)";
-    ctx.lineWidth = 1;
+    roundRect(ctx, 15, 15, W - 30, H - 30, 16);
+    ctx.strokeStyle = "rgba(212,175,55,0.6)";
+    ctx.lineWidth = 1.2;
     ctx.stroke();
   }
 
