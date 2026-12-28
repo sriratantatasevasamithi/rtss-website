@@ -433,9 +433,9 @@
     mobile:     { x: 657, y: 534 },
     membership: { x: 657, y: 624 },
     issued:     { x: 657, y: 712 },
-    photo:      { x: 1104, y: 254, size: 300 },
-    memberId:   { cx: 1259, y: 686, size: 30 },
-    qr:         { x: 1187, y: 690, size: 128 }
+    photo:      { x: 1118, y: 268, size: 272 },
+    memberId:   { cx: 1259, y: 666, size: 30 },
+    qr:         { x: 1193, y: 718, size: 116 }
   };
 
   async function drawMembershipCard(data) {
